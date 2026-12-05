@@ -1,8 +1,10 @@
 import random
+
+from accounts.models import ExecutiveMember
+from accounts.models import User
+from config.models import SIG
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from accounts.models import User, ExecutiveMember
-from config.models import SIG
 
 
 class Command(BaseCommand):

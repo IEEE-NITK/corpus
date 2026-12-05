@@ -1,4 +1,5 @@
-from datetime import date,timedelta
+from datetime import date
+from datetime import timedelta
 
 from accounts.models import ExecutiveMember
 from accounts.models import Faculty
@@ -9,14 +10,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect
+from django.shortcuts import render
+from django.utils import timezone
 from newsletter.models import Event
 
-from corpus.decorators import module_enabled
 from .forms import SIGContentForm
 from .forms import SocietyDashboardForm
-
-from django.utils import timezone
+from corpus.decorators import module_enabled
 
 
 def _get_sig_dashboard_permissions(user):

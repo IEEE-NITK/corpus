@@ -1,6 +1,6 @@
 from django.contrib import admin
-from django.utils.html import format_html
 from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import ModuleConfiguration
 from .models import SIG
@@ -13,7 +13,7 @@ class SocietyAdmin(admin.ModelAdmin):
     search_fields = ("name", "description", "url")
     list_filter = ("sigs",)
     filter_horizontal = ("sigs",)
-    
+
     fieldsets = (
         ("Basic Information", {
             "fields": ("name", "url", "description"),
@@ -28,7 +28,7 @@ class SocietyAdmin(admin.ModelAdmin):
             "description": "Link this society to relevant SIGs"
         }),
     )
-    
+
     def has_image(self, obj):
         if obj.image:
             return format_html(
@@ -37,7 +37,7 @@ class SocietyAdmin(admin.ModelAdmin):
             )
         return format_html('<span style="color: #dc3545;">No image</span>')
     has_image.short_description = "Light Image"
-    
+
     def has_dark_image(self, obj):
         if obj.dark_image:
             return format_html(
@@ -46,7 +46,7 @@ class SocietyAdmin(admin.ModelAdmin):
             )
         return format_html('<span style="color: #999;">No dark image</span>')
     has_dark_image.short_description = "Dark Image"
-    
+
     def linked_sigs(self, obj):
         sigs = obj.sigs.all()
         if sigs:
@@ -61,7 +61,7 @@ class SocietyAdmin(admin.ModelAdmin):
             return format_html("".join(badges))
         return format_html('<span style="color: #6c757d;">No SIGs</span>')
     linked_sigs.short_description = "Linked SIGs"
-    
+
     def faculty_advisors(self, obj):
         from accounts.models import Faculty
         count = Faculty.objects.filter(society=obj).count()
@@ -81,7 +81,7 @@ class SIGAdmin(admin.ModelAdmin):
     search_fields = ("name", "slug", "about", "what_we_do")
     list_filter = ("name",)
     prepopulated_fields = {"slug": ("name",)}
-    
+
     fieldsets = (
         ("Basic Information", {
             "fields": ("name", "slug", "color"),
@@ -102,7 +102,7 @@ class SIGAdmin(admin.ModelAdmin):
             "classes": ("wide",)
         }),
     )
-    
+
     def has_image(self, obj):
         if obj.sig_image:
             return format_html(
@@ -111,7 +111,7 @@ class SIGAdmin(admin.ModelAdmin):
             )
         return format_html('<span style="color: #dc3545;">No image</span>')
     has_image.short_description = "SIG Image"
-    
+
     def event_count(self, obj):
         count = obj.events.count()
         if count > 0:
@@ -121,7 +121,7 @@ class SIGAdmin(admin.ModelAdmin):
             )
         return format_html('<span style="color: #6c757d;">No events</span>')
     event_count.short_description = "Events"
-    
+
     def society_count(self, obj):
         count = obj.societies.count()
         if count > 0:
@@ -132,7 +132,7 @@ class SIGAdmin(admin.ModelAdmin):
             )
         return format_html('<span style="color: #6c757d;">No societies</span>')
     society_count.short_description = "Societies"
-    
+
     def view_events_link(self, obj):
         url = reverse("newsletter_manage_announcements")
         return format_html(
@@ -142,12 +142,12 @@ class SIGAdmin(admin.ModelAdmin):
             url
         )
     view_events_link.short_description = "Events Dashboard"
-    
+
     def get_readonly_fields(self, request, obj=None):
-        if obj: 
+        if obj:
             return self.readonly_fields
         return self.readonly_fields
-    
+
     class Media:
         css = {
             'all': ('admin/css/widgets.css',)

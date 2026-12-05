@@ -1,9 +1,10 @@
 from accounts.models import Faculty
 from config.models import SIG
 from config.models import Society
-from corpus.forms import CorpusModelForm
 from django import forms
 from newsletter.models import Event
+
+from corpus.forms import CorpusModelForm
 
 
 class SIGContentForm(CorpusModelForm):
