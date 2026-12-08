@@ -11,7 +11,7 @@ class SIG(models.Model):
     name = models.CharField(verbose_name="Name", max_length=10, unique=True)
     about = models.TextField(verbose_name="About Us", default="")
     what_we_do = models.TextField(verbose_name="What We Do", default="")
-    slug = models.SlugField(unique=True, null=True) 
+    slug = models.SlugField(unique=True, null=True)
     sig_image = models.ImageField(verbose_name="SIG Image", blank=True, null=True)
     color = models.CharField(max_length=7, default='#6b7280', help_text="Hex color code, e.g., #fba418",null = True,blank = True)
 

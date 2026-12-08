@@ -1,4 +1,5 @@
-from datetime import date,timedelta
+from datetime import date
+from datetime import timedelta
 from pyexpat.errors import messages
 
 from accounts.models import ExecutiveMember
@@ -8,12 +9,12 @@ from config.models import SIG
 from config.models import Society
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect
+from django.shortcuts import render
+from django.utils import timezone
 from newsletter.models import Event
 
 from corpus.decorators import module_enabled
-
-from django.utils import timezone
 
 
 def get_active_members():

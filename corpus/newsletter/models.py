@@ -1,10 +1,10 @@
 from datetime import timedelta
 
+from ckeditor_uploader.fields import RichTextUploadingField
 from config.models import SIG
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
-from ckeditor_uploader.fields import RichTextUploadingField
 
 # Create your models here.
 
