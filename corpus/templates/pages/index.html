@@ -95,9 +95,13 @@ Home
                                 <div class="relative w-full aspect-[11/10] shadow-2xl rounded-2xl overflow-hidden">
                                     <div class="home-poster-box">
                                         {# Ambient blurred copy fills empty space around portrait/landscape posters #}
-                                        <img src="{{ event.thumbnail.url }}" alt="" aria-hidden="true" class="home-poster-ambient" />
+                                        <img src="{{ event.thumbnail_url }}" 
+                                            onerror="this.onerror=null; this.src='{% static 'img/events_default.png' %}';"
+                                            alt="" aria-hidden="true" class="home-poster-ambient" />
                                         {# Foreground poster shown fully, never cropped #}
-                                        <img src="{{ event.thumbnail.url }}" class="home-poster-img" alt="{{ event.name }} thumbnail" />
+                                        <img src="{{ event.thumbnail_url }}"
+                                            onerror="this.onerror=null; this.src='{% static 'img/events_default.png' %}';"
+                                            alt="{{ event.name }} thumbnail" class="home-poster-img" />
                                     </div>
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent pointer-events-none"></div>
                                     <div class="absolute bottom-0 left-0 p-4 md:p-6 text-white z-20">
