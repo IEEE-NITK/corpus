@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from config.models import SIG
-from django.core.exceptions import ValidationError
+from django.templatetags.static import static
 from django.db import models
 from django.utils import timezone
 from ckeditor_uploader.fields import RichTextUploadingField
@@ -60,13 +60,14 @@ class Event(models.Model):
         cutoff = today - timedelta(days=RECENT_WINDOW_DAYS)
         return "recent" if self.end_date >= cutoff else "archived"
 
+    @property
+    def thumbnail_url(self):
+        if self.thumbnail:
+            return self.thumbnail.url
+        return static("img/events_default.png")
+
     def clean(self):
         super().clean()
-
-        if self.status_override == self.StatusOverride.RECENT and not self.thumbnail:
-            raise ValidationError(
-                {"thumbnail": "Thumbnail is required when showing in Recent Events."}
-            )
 
     class Meta:
         ordering = ["-start_date"]
