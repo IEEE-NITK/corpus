@@ -1,6 +1,7 @@
 from datetime import date
 from unittest.mock import patch
 
+from django.templatetags.static import static
 from django.test import SimpleTestCase
 
 from .models import Event
@@ -32,3 +33,23 @@ class EventStatusTests(SimpleTestCase):
             make_event(future, Event.StatusOverride.ARCHIVED).status, "archived"
         )
         self.assertEqual(make_event(old, Event.StatusOverride.RECENT).status, "recent")
+
+
+class EventThumbnailTests(SimpleTestCase):
+    def test_thumbnail_url_falls_back_to_default_when_empty(self):
+        event = make_event(date(2026, 10, 3))
+        self.assertEqual(event.thumbnail_url, static("img/events_default.png"))
+
+    def test_thumbnail_url_returns_media_url_when_present(self):
+        event = Event(
+            start_date=date(2026, 10, 3),
+            end_date=date(2026, 10, 3),
+            thumbnail="newsletter/events/thumbnails/poster.png",
+        )
+        self.assertEqual(event.thumbnail_url, event.thumbnail.url)
+
+    def test_clean_allows_force_recent_without_thumbnail(self):
+        event = make_event(date(2026, 10, 3), Event.StatusOverride.RECENT)
+        # Should not raise ValidationError
+        event.clean()
+        

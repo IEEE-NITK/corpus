@@ -178,7 +178,7 @@ def home(request):
 
     recent_events = [
         e
-        for e in Event.objects.exclude(thumbnail="").order_by("-start_date")
+        for e in Event.objects.order_by("-start_date")
         if e.status == "recent"
     ]
 
