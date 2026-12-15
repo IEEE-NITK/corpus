@@ -84,7 +84,9 @@ Home
 <!-- Events Section -->
 <section class="bg-base-200 py-10 min-w-full prose" aria-labelledby="home-events-heading">
     <div class="max-w-8xl mx-auto px-4">
-        <h1 id="home-events-heading" class="text-4xl lg:text-5xl text-center mb-8">Our Events</h1>
+        <h1 id="home-events-heading" class="text-4xl lg:text-5xl text-center mb-8">
+            <a href="{% url 'newsletter_home' %}" class="btn btn-primary btn-md">Our Events</a>
+        </h1>
 
         <div class="relative w-full mx-auto px-2 sm:px-10 md:px-14">
             {% if carousel_events %}
