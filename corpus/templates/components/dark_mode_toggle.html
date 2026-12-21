@@ -14,7 +14,7 @@
     })
 
     const toggleTheme = () => {
-        let theme = localStorage.getItem("corpusTheme") || "winter";
+        let theme = document.documentElement.getAttribute("data-theme") || localStorage.getItem("corpusTheme") || "winter";
         theme = theme == "winter" ? "night" : "winter";
         const icon = theme == "winter" ? "dark_mode" : "light_mode";
         document.documentElement.setAttribute("data-theme", theme);
