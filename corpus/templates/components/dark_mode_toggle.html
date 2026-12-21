@@ -24,15 +24,57 @@
         localStorage.setItem("corpusTheme", theme);
     }
 
+    let particlesLoading = false;
+
+    const applyParticlesTheme = (theme) => {
+        if (!window.pJSDom || !window.pJSDom.length) return;
+
+        const pJS = window.pJSDom[0].pJS;
+        const isLight = theme === "winter";
+        const color = isLight ? "#000000" : "#ffffff";
+        const rgb = isLight ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 };
+
+        pJS.particles.color.value = color;
+        pJS.particles.color.rgb = rgb;
+        pJS.particles.line_linked.color = color;
+        pJS.particles.line_linked.color_rgb_line = rgb;
+        pJS.particles.shape.stroke.color = color;
+
+        pJS.particles.array.forEach((p) => {
+            p.color.value = color;
+            p.color.rgb = rgb;
+        });
+    }
+
     const updateParticles = (theme) => {
         try {
-            if (theme == "winter") {
-                particlesJS.load('particles-js', '/static/js/particles.json');
-            } else {
-                particlesJS.load('particles-js', '/static/js/particles-dark.json');
+            if (!document.getElementById('particles-js')) return;
+
+            if (window.pJSDom && window.pJSDom.length) {
+                applyParticlesTheme(theme);
+                return;
             }
-        }
-        catch (e) {
+
+            if (particlesLoading) return;
+            particlesLoading = true;
+
+            fetch('/static/js/particles.json')
+                .then((res) => res.json())
+                .then((config) => {
+                    const activeTheme = document.documentElement.getAttribute("data-theme") || theme;
+                    const color = activeTheme === "winter" ? "#000000" : "#ffffff";
+                    config.particles.color.value = color;
+                    config.particles.line_linked.color = color;
+                    config.particles.shape.stroke.color = color;
+
+                    particlesJS('particles-js', config);
+                    applyParticlesTheme(activeTheme);
+                })
+                .catch((e) => console.log(e))
+                .finally(() => {
+                    particlesLoading = false;
+                });
+        } catch (e) {
             console.log(e);
         }
     }
