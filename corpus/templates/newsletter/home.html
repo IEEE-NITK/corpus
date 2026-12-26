@@ -10,38 +10,150 @@
 <body class="bg-gray-50 dark:bg-gray-900 font-sans">
     <div class="container mx-auto px-4 py-8 md:py-12">
 
-        <section class="mb-12 md:mb-16" aria-labelledby="recent-events-heading">
-            <h1 id="recent-events-heading" class="text-3xl md:text-4xl font-extrabold text-gray-800 dark:text-white mb-2 text-center">Recent Highlights</h1>
-            <p class="text-center text-gray-500 dark:text-gray-400 mb-8">A look back at our amazing events.</p>
+<section class="mb-12 md:mb-16" aria-labelledby="recent-events-heading">
+<style>
+        #image-carousel {
+            overflow: hidden;
+            width: 100%;
+            padding: 8px 0 16px;
+        }
+        #image-carousel-track {
+            display: flex;
+            gap: 16px;
+            transition: transform 0.5s ease-in-out;
+        }
+        .recent-event-card {
+            flex: 0 0 calc((100% - 32px) / 3);
+            aspect-ratio: 1 / 1;
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            background-color: #111827;
+            border: none;
+            box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.25);
+        }
+        @media (max-width: 1023px) {
+            .recent-event-card {
+                flex: 0 0 calc((100% - 16px) / 2);
+            }
+        }
+        @media (max-width: 639px) {
+            .recent-event-card {
+                flex: 0 0 100%;
+            }
+        }
+        .recent-card-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(18px) brightness(0.85);
+            transform: scale(1.15);
+        }
+        .recent-card-img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .recent-card-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.55) 0%,
+                rgba(0, 0, 0, 0.18) 32%,
+                transparent 58%
+            );
+            pointer-events: none;
+        }
+        .recent-card-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 3;
+            padding: 20px 22px 26px;
+            color: #ffffff;
+            pointer-events: none;
+        }
+        .recent-card-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 0 0 12px;
+            color: #ffffff; /* Swap to rgba(71, 95, 120, 0.85) to match the muted blue-gray title */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
+        .recent-card-date {
+            font-size: 1.05rem;
+            font-weight: 400;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
+        .recent-carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(15, 23, 42, 0.6);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.2s, background 0.2s;
+        }
+        .recent-carousel-btn:hover:not(:disabled) {
+            background: rgba(15, 23, 42, 0.85);
+        }
+    </style>
 
-            <div class="relative w-full mx-auto shadow-2xl rounded-2xl overflow-hidden">
-                {% if recent_events %}
-                    <div id="image-carousel" class="relative w-full h-[300px] md:h-[500px] lg:h-[600px]">
-                        {% for event in recent_events %}
-                            <div class="image-carousel-item absolute inset-0 transition-opacity duration-700 ease-in-out opacity-0">
-                                <img src="{{ event.thumbnail.url }}" class="w-full h-full object-cover" alt="{{ event.name }} thumbnail" />
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                                <div class="absolute bottom-0 left-0 p-6 md:p-8 text-white">
-                                    <h2 class="text-2xl md:text-4xl font-bold">{{ event.name }}</h2>
-                                    <p class="mt-2 text-lg md:text-xl font-light">{{ event.start_date|date:"jS F Y" }}</p>
-                                </div>
+    <h1 id="recent-events-heading" class="text-3xl md:text-4xl font-extrabold text-gray-800 dark:text-white mb-2 text-center">Recent Highlights</h1>
+    <p class="text-center text-gray-500 dark:text-gray-400 mb-8">A look back at our amazing events.</p>
+
+    <div class="relative w-full mx-auto">
+        {% if recent_events %}
+            <div id="image-carousel">
+                <div id="image-carousel-track">
+                    {% for event in recent_events %}
+                        <div class="recent-event-card">
+                            <img src="{{ event.thumbnail.url }}" alt="" aria-hidden="true" class="recent-card-bg" />
+                            <img src="{{ event.thumbnail.url }}" alt="{{ event.name }} thumbnail" class="recent-card-img" />
+                            <div class="recent-card-overlay"></div>
+                            <div class="recent-card-caption">
+                                <h2 class="recent-card-title" title="{{ event.name }}">{{ event.name }}</h2>
+                                <p class="recent-card-date">{{ event.start_date|date:"jS F Y" }}</p>
                             </div>
-                        {% endfor %}
-                    </div>
-                    <button id="image-prev-button" class="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full text-white transition-colors" aria-label="Previous Slide">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-                    </button>
-                    <button id="image-next-button" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full text-white transition-colors" aria-label="Next Slide">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </button>
-                {% else %}
-                    <div class="text-center py-20 bg-gray-100 dark:bg-gray-800 rounded-2xl">
-                        <p class="text-gray-500">No recent events to display</p>
-                    </div>
-                {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
             </div>
-        </section>
-
+            <button id="image-prev-button" class="recent-carousel-btn" style="left: 12px;" aria-label="Previous Slide">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <button id="image-next-button" class="recent-carousel-btn" style="right: 12px;" aria-label="Next Slide">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+        {% else %}
+            <div class="text-center py-20 bg-gray-100 dark:bg-gray-800 rounded-2xl">
+                <p class="text-gray-500">No recent events to display</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
         {% if is_admin %}
             <div class="flex justify-center items-center gap-4 my-8 p-4 bg-base-200 dark:bg-gray-800 rounded-lg">
                 <a href="{% url 'newsletter_manage_announcements' %}" class="btn btn-outline btn-secondary">Manage Announcements</a>
@@ -129,45 +241,89 @@
 {% block script %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    // --- Image Carousel (Recent Events) ---
+// --- Image Carousel (Recent Events) ---
     const imageCarousel = document.getElementById("image-carousel");
     if (imageCarousel) {
-        const imageSlides = imageCarousel.getElementsByClassName("image-carousel-item");
+        const track = document.getElementById("image-carousel-track");
+        const cards = track ? track.getElementsByClassName("recent-event-card") : [];
         const prevBtn = document.getElementById("image-prev-button");
         const nextBtn = document.getElementById("image-next-button");
-        let currentImageSlide = 0;
+        const gap = 16;
+        let currentIndex = 0;
         let imageInterval;
 
-        const showImageSlide = (index) => {
-            Array.from(imageSlides).forEach((slide, i) => {
-                slide.classList.toggle("opacity-100", i === index);
-                slide.classList.toggle("opacity-0", i !== index);
+        const getCardsPerView = () => {
+            if (window.innerWidth >= 1024) return 3;
+            if (window.innerWidth >= 640) return 2;
+            return 1;
+        };
+
+        const updateCarousel = () => {
+            if (!track || cards.length === 0) return;
+            const perView = getCardsPerView();
+            const maxIndex = Math.max(0, cards.length - perView);
+            if (currentIndex > maxIndex) currentIndex = maxIndex;
+
+            const cardWidth = cards[0].getBoundingClientRect().width;
+            track.style.transform = `translateX(-${currentIndex * (cardWidth + gap)}px)`;
+
+            const hasOverflow = cards.length > perView;
+            if (prevBtn) {
+                prevBtn.style.display = hasOverflow ? "flex" : "none";
+                prevBtn.style.opacity = currentIndex === 0 ? "0.4" : "1";
+                prevBtn.disabled = currentIndex === 0;
+            }
+            if (nextBtn) {
+                nextBtn.style.display = hasOverflow ? "flex" : "none";
+                nextBtn.style.opacity = currentIndex >= maxIndex ? "0.4" : "1";
+                nextBtn.disabled = currentIndex >= maxIndex;
+            }
+        };
+
+        const nextSlide = () => {
+            const maxIndex = Math.max(0, cards.length - getCardsPerView());
+            currentIndex = currentIndex < maxIndex ? currentIndex + 1 : 0;
+            updateCarousel();
+        };
+
+        const prevSlide = () => {
+            const maxIndex = Math.max(0, cards.length - getCardsPerView());
+            currentIndex = currentIndex > 0 ? currentIndex - 1 : maxIndex;
+            updateCarousel();
+        };
+
+        const stopAutoplay = () => clearInterval(imageInterval);
+        const startAutoplay = () => {
+            stopAutoplay();
+            if (cards.length > getCardsPerView()) {
+                imageInterval = setInterval(nextSlide, 4000);
+            }
+        };
+
+        if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+                stopAutoplay();
+                nextSlide();
+                startAutoplay();
             });
-        };
+        }
+        if (prevBtn) {
+            prevBtn.addEventListener("click", () => {
+                stopAutoplay();
+                prevSlide();
+                startAutoplay();
+            });
+        }
 
-        const nextImage = () => {
-            currentImageSlide = (currentImageSlide + 1) % imageSlides.length;
-            showImageSlide(currentImageSlide);
-        };
+        imageCarousel.addEventListener("mouseenter", stopAutoplay);
+        imageCarousel.addEventListener("mouseleave", startAutoplay);
+        window.addEventListener("resize", () => {
+            updateCarousel();
+            startAutoplay();
+        });
 
-        const prevImage = () => {
-            currentImageSlide = (currentImageSlide - 1 + imageSlides.length) % imageSlides.length;
-            showImageSlide(currentImageSlide);
-        };
-
-        const startImageAutoplay = () => {
-             imageInterval = setInterval(nextImage, 4000);
-        };
-
-        const stopImageAutoplay = () => {
-            clearInterval(imageInterval);
-        };
-
-        nextBtn.addEventListener("click", () => { stopImageAutoplay(); nextImage(); startImageAutoplay(); });
-        prevBtn.addEventListener("click", () => { stopImageAutoplay(); prevImage(); startImageAutoplay(); });
-
-        showImageSlide(currentImageSlide); // Initial slide
-        startImageAutoplay();
+        updateCarousel();
+        startAutoplay();
     }
 
 
