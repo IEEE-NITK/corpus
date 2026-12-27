@@ -11,15 +11,13 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 
 from .forms import EventForm
 from .models import Event
 from corpus.decorators import ensure_group_membership
 from corpus.decorators import module_enabled
-
-from django.urls import reverse
-from django.contrib import messages
 
 # Create your views here.
 def _daterange(start_date, end_date):
@@ -103,7 +101,7 @@ def calendar_view(request):
 
     sig_legend.append({
         "name": "InterSIG",
-        "color": "#000080"  
+        "color": "#000080"
     })
 
     ctx = {
@@ -165,7 +163,7 @@ def archived_event_detail(request, pk):
     context = {
         "event": event,
     }
-    
+
     return render(request, "newsletter/archived_event_detail.html", context)
 
 @module_enabled(module_name="newsletter")

@@ -1,6 +1,6 @@
 import json
-import re
 import os
+import re
 
 # Get the directory of the script file
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))

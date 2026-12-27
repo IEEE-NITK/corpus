@@ -1,4 +1,5 @@
 from celery import shared_task
+
 from .utils import send_email
 
 @shared_task
